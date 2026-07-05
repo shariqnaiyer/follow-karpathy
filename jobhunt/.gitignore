@@ -1,0 +1,6 @@
+jobs.db
+out/
+*.csv
+*.pyc
+__pycache__/
+.venv/

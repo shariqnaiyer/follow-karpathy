@@ -1,0 +1,80 @@
+# Role-matching config for the ML-performance / GPU-kernel / inference niche.
+# Tune these freely — they are the difference between signal and noise.
+
+# title_boost: if ANY of these appear in the job *title*, always keep it.
+# These are the strongest signal that a role is squarely in the target niche.
+title_boost:
+  - kernel
+  - cuda
+  - triton
+  - rocm
+  - gpu
+  - inference
+  - "ml performance"
+  - "performance engineer"
+  - "ml systems"
+  - "model efficiency"
+  - "high performance"
+  - hpc
+  - compiler
+  - "ml infrastructure"
+  - accelerator
+
+# include: at least one must appear in title OR description to keep the role.
+include:
+  - cuda
+  - triton
+  - rocm
+  - hip
+  - cutlass
+  - kernel
+  - "gpu programming"
+  - "gpu kernel"
+  - "inference engine"
+  - "inference optimization"
+  - "model serving"
+  - vllm
+  - sglang
+  - tensorrt
+  - "flash attention"
+  - flashattention
+  - quantization
+  - "kv cache"
+  - "paged attention"
+  - "speculative decoding"
+  - "continuous batching"
+  - "torch.compile"
+  - torchinductor
+  - "low-level optimization"
+  - "performance optimization"
+  - "memory bandwidth"
+  - "roofline"
+  - nsight
+  - "warp"
+  - "tensor core"
+  - "mixed precision"
+  - fp8
+  - int8
+  - int4
+  - "distributed training"
+  - "model parallelism"
+  - "compiler"
+  - mlir
+  - "ml systems"
+
+# exclude: if ANY appear, drop the role (kills sales/recruiting/marketing noise
+# and non-technical GPU mentions).
+exclude:
+  - "account executive"
+  - "sales representative"
+  - "sales development"
+  - recruiter
+  - "talent acquisition"
+  - "marketing manager"
+  - "customer success"
+  - "solutions engineer"     # usually pre-sales; drop. remove if you want them.
+  - "technical recruiter"
+  - "people operations"
+  - "executive assistant"
+  - "social media"
+  - "content marketing"
