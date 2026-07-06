@@ -1,0 +1,104 @@
+# ---------------------------------------------------------------------------
+# Company registry for the ML-performance / GPU-kernel / inference job hunt.
+#
+# Each entry:
+#   name        display name
+#   ats         greenhouse | lever | ashby | smartrecruiters | workday |
+#               workable | recruitee | manual   (manual = no public API; see url)
+#   token       ATS slug. For workday: "tenant.wdN.myworkdayjobs.com/SITE"
+#   region      canada | us | remote-friendly | global   (for reporting)
+#   tier        1 = core kernel work, 2 = inference/AI-lab, 3 = adjacent/edge
+#   confidence  high | med | low  — how sure we are the token is correct.
+#               Run `python -m jobhunt.cli doctor` to verify all tokens live.
+#   url         careers page (used for manual entries + as a human fallback)
+#   searches    (workday only, optional) server-side search terms to bound crawl
+#
+# TOKENS WERE DERIVED FROM PUBLIC CAREERS URLS, NOT LIVE-API-VERIFIED in the
+# build sandbox (its egress policy blocks ATS hosts). Verify on your machine:
+#   python -m jobhunt.cli doctor
+# then fix or delete any that report FAIL.
+# ---------------------------------------------------------------------------
+
+companies:
+
+  # ===================== Tier 1 — core kernel / accelerator ================
+  # Cerebras' Greenhouse board renders but has the JSON API disabled (404 on
+  # boards-api). No public API -> manual. Early-talent board: earlytalentcerebras.
+  - {name: Cerebras,       ats: manual,     token: "",              region: us,     tier: 1, confidence: high, url: "https://job-boards.greenhouse.io/cerebrassystems"}
+  - {name: Tenstorrent,    ats: greenhouse, token: tenstorrent,     region: canada, tier: 1, confidence: high, url: "https://job-boards.greenhouse.io/tenstorrent"}
+  - {name: CoreWeave,      ats: greenhouse, token: coreweave,       region: us,     tier: 1, confidence: med,  url: "https://job-boards.greenhouse.io/coreweave"}
+  - {name: Lambda,         ats: ashby,      token: lambda,          region: us,     tier: 1, confidence: med,  url: "https://jobs.ashbyhq.com/lambda"}
+  - {name: Crusoe,         ats: ashby,      token: crusoe,          region: us,     tier: 1, confidence: med,  url: "https://jobs.ashbyhq.com/crusoe"}
+  - {name: TensorWave,     ats: ashby,      token: tensorwave,      region: remote-friendly, tier: 1, confidence: med, url: "https://jobs.ashbyhq.com/tensorwave"}
+  - {name: RunPod,         ats: greenhouse, token: runpod,          region: remote-friendly, tier: 1, confidence: med, url: "https://job-boards.greenhouse.io/runpod"}
+
+  # NVIDIA / Qualcomm / Intel / Red Hat — Workday. Server-side searches keep
+  # the crawl bounded (these tenants hold thousands of reqs).
+  - {name: NVIDIA,   ats: workday, token: "nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite", region: canada, tier: 1, confidence: high,
+     searches: ["kernel", "cuda", "inference", "gpu performance", "compiler", "deep learning performance"]}
+  # single-word searches — Workday searchText phrase-matches, so multi-word is too strict
+  - {name: Qualcomm, ats: workday, token: "qualcomm.wd12.myworkdayjobs.com/External", region: canada, tier: 1, confidence: med,
+     searches: ["gpu", "kernel", "inference", "compiler", "cuda"]}
+  - {name: Intel,    ats: workday, token: "intel.wd1.myworkdayjobs.com/External", region: canada, tier: 1, confidence: med,
+     searches: ["gpu", "kernel", "inference", "ml performance", "compiler"]}
+  - {name: "Red Hat (vLLM/Neural Magic)", ats: workday, token: "redhat.wd5.myworkdayjobs.com/Jobs", region: remote-friendly, tier: 1, confidence: med,
+     searches: ["kernel", "cuda", "inference", "vllm", "performance"]}
+
+  # AMD — Phenom/iCIMS front-end, no standard public JSON API. Manual.
+  - {name: AMD,   ats: manual, token: "", region: canada, tier: 1, confidence: high, url: "https://careers.amd.com/careers-home/jobs?keywords=kernel"}
+  # Groq & Modular use Gem (jobs.gem.com) — no standard API. Rely on boards + manual.
+  - {name: Groq,    ats: manual, token: "", region: canada, tier: 1, confidence: high, url: "https://jobs.gem.com/groq"}
+  - {name: Modular, ats: manual, token: "", region: remote-friendly, tier: 1, confidence: high, url: "https://jobs.gem.com/modular"}
+  # Amazon Annapurna (Trainium/Inferentia) — custom ATS. Manual.
+  - {name: "Amazon (Annapurna/Neuron)", ats: manual, token: "", region: canada, tier: 1, confidence: high, url: "https://www.amazon.jobs/en/search?base_query=kernel+performance"}
+
+  # ===================== Tier 2 — inference / AI labs / product ============
+  - {name: Cohere,        ats: ashby,      token: cohere,       region: canada, tier: 2, confidence: med,  url: "https://jobs.ashbyhq.com/cohere"}   # alt: greenhouse
+  - {name: Baseten,       ats: ashby,      token: baseten,      region: us,     tier: 2, confidence: high, url: "https://jobs.ashbyhq.com/baseten"}
+  - {name: Modal,         ats: ashby,      token: modal,        region: us,     tier: 2, confidence: high, url: "https://jobs.ashbyhq.com/modal"}
+  - {name: "Together AI",  ats: greenhouse, token: togetherai,   region: us,     tier: 2, confidence: high, url: "https://job-boards.greenhouse.io/togetherai"}
+  - {name: "Fireworks AI", ats: greenhouse, token: fireworksai,  region: us,     tier: 2, confidence: high, url: "https://job-boards.greenhouse.io/fireworksai"}
+  - {name: "Prime Intellect", ats: ashby,  token: PrimeIntellect, region: remote-friendly, tier: 2, confidence: med, url: "https://jobs.ashbyhq.com/PrimeIntellect"}
+  - {name: "Featherless AI", ats: ashby,   token: featherlessai, region: canada, tier: 2, confidence: med, url: "https://jobs.ashbyhq.com/featherlessai"}
+  - {name: Waabi,         ats: lever,      token: waabi,        region: canada, tier: 2, confidence: med,  url: "https://jobs.lever.co/waabi"}
+  - {name: Ideogram,      ats: ashby,      token: ideogram,     region: canada, tier: 2, confidence: med,  url: "https://jobs.ashbyhq.com/ideogram"}
+  - {name: "Hugging Face", ats: workable,  token: huggingface,  region: remote-friendly, tier: 2, confidence: high, url: "https://apply.workable.com/huggingface/"}
+  - {name: RBC,           ats: workday,    token: "rbc.wd3.myworkdayjobs.com/RBCGLOBAL1", region: canada, tier: 2, confidence: med,
+     searches: ["machine learning", "gpu", "inference", "ml performance"]}
+
+  # ===================== Tier 3 — Canadian startups / adjacent / edge ======
+  - {name: AltaML,        ats: lever,      token: altaml,       region: canada, tier: 3, confidence: med,  url: "https://jobs.lever.co/altaml"}
+  - {name: Deeplite,      ats: recruitee,  token: deeplite,     region: canada, tier: 3, confidence: med,  url: "https://deeplite.recruitee.com"}
+  - {name: "Sanctuary AI", ats: lever,     token: sanctuary,    region: canada, tier: 3, confidence: low,  url: "https://jobs.lever.co/sanctuary"}
+
+  # ---- Best-guess tokens: unverified. `doctor` will confirm or you delete. ----
+  - {name: Etched,        ats: ashby,      token: etched,       region: us,     tier: 1, confidence: low,  url: "https://jobs.ashbyhq.com/etched"}
+  - {name: MatX,          ats: ashby,      token: matx,         region: us,     tier: 1, confidence: low,  url: "https://jobs.ashbyhq.com/matx"}
+  # Nous Research: no standard ATS — hires via email + Paradigm VC board.
+  - {name: "Nous Research", ats: manual,   token: "",           region: remote-friendly, tier: 2, confidence: high, url: "https://nousresearch.com/careers"}
+  - {name: Quansight,     ats: greenhouse, token: quansight,    region: remote-friendly, tier: 2, confidence: low, url: "https://jobs.quansight.com"}
+
+  # ---- Manual-only (own site / no public API). Listed so `report` shows them. ----
+  - {name: Taalas,        ats: manual, token: "", region: canada, tier: 1, confidence: high, url: "https://taalas.com/position/"}
+  - {name: "Hepzibah AI", ats: manual, token: "", region: canada, tier: 1, confidence: med,  url: "https://www.hepzibah.ai"}
+  - {name: Xanadu,        ats: manual, token: "", region: canada, tier: 1, confidence: med,  url: "https://xanadu.ai/careers"}
+  - {name: Blumind,       ats: manual, token: "", region: canada, tier: 3, confidence: med,  url: "https://www.blumind.ai/careers"}
+  - {name: Ranovus,       ats: manual, token: "", region: canada, tier: 3, confidence: med,  url: "https://ranovus.com/careers"}
+  - {name: Stathera,      ats: manual, token: "", region: canada, tier: 3, confidence: med,  url: "https://www.stathera.com/careers"}
+  - {name: Amii,          ats: manual, token: "", region: canada, tier: 3, confidence: high, url: "https://www.amii.ca/about/career-opportunities"}
+  - {name: "Denvr Dataworks", ats: manual, token: "", region: canada, tier: 3, confidence: high, url: "https://www.denvr.com/careers"}
+
+# ---------------------------------------------------------------------------
+# Aggregator boards (keyword-searched, not company-scoped). These catch roles
+# at companies above whose token is wrong/manual, AND brand-new employers.
+# ---------------------------------------------------------------------------
+boards:
+  enabled: [hn-hiring, remotive, remoteok]
+  # queries used against the aggregators (each searched separately)
+  queries:
+    - cuda
+    - triton
+    - "gpu kernel"
+    - inference engineer
+    - "ml performance"
+    - rocm
