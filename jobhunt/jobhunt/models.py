@@ -39,6 +39,18 @@ class Job:
     # populated by the pipeline
     matched_keywords: list = field(default_factory=list)
 
+    def __post_init__(self):
+        # Sources are messy: a field can arrive as a list, None, or a number.
+        # Coerce the text fields to str so nothing downstream can break.
+        for f in ("company", "title", "location", "department", "description"):
+            v = getattr(self, f)
+            if v is None:
+                setattr(self, f, "")
+            elif isinstance(v, (list, tuple)):
+                setattr(self, f, ", ".join(str(x) for x in v if x))
+            elif not isinstance(v, str):
+                setattr(self, f, str(v))
+
     @property
     def uid(self) -> str:
         """Stable id for dedup / change-tracking."""

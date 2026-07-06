@@ -224,6 +224,15 @@ class TestHelpers(unittest.TestCase):
     def test_parse_epoch_ms(self):
         self.assertEqual(parse_epoch(1751328000000), "2025-07-01")
 
+    def test_job_coerces_messy_fields(self):
+        # a source handing us a list/None/number must not break haystack()
+        j = Job(company="X", title="Kernel Eng", url="u", source="s",
+                department=["ML", "Systems"], location=None, description=123)
+        self.assertEqual(j.department, "ML, Systems")
+        self.assertEqual(j.location, "")
+        self.assertEqual(j.description, "123")
+        self.assertIn("kernel eng", j.haystack())  # no crash
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
