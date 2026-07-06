@@ -92,6 +92,25 @@ class TestParsers(unittest.TestCase):
         self.assertEqual(jobs[0].posted_at, "2026-06-28")
 
 
+WORKABLE = {"results": [
+    {"title": "Kernel Engineer", "shortcode": "ABC123",
+     "department": "ML Efficiency", "city": "Paris", "country": "France",
+     "workplace": "remote", "url": "https://apply.workable.com/x/j/ABC123/",
+     "published_on": "2026-06-15"},
+], "nextPage": None}
+
+
+class TestWorkable(unittest.TestCase):
+    def test_workable_parse(self):
+        jobs = ats.fetch_workable(FakeSession(WORKABLE), {"name": "X", "token": "x"})
+        self.assertEqual(len(jobs), 1)
+        j = jobs[0]
+        self.assertEqual(j.title, "Kernel Engineer")
+        self.assertTrue(j.remote)
+        self.assertEqual(j.posted_at, "2026-06-15")
+        self.assertIn("Paris", j.location)
+
+
 class TestFilters(unittest.TestCase):
     def setUp(self):
         self.role = RoleFilter(

@@ -242,31 +242,52 @@ def _workday_posted(text: str):
 # --------------------------------------------------------------------------- #
 # Workable   (public account jobs API)
 # --------------------------------------------------------------------------- #
+def _workable_job(company, token, j) -> Job:
+    # v3 items keep location fields either nested under "location" or flat.
+    loc = j.get("location") if isinstance(j.get("location"), dict) else {}
+    loc_str = ", ".join(x for x in (
+        j.get("city") or loc.get("city"),
+        j.get("region") or j.get("state") or loc.get("region"),
+        j.get("country") or loc.get("country")) if x)
+    shortcode = j.get("shortcode") or j.get("code", "")
+    workplace = (j.get("workplace") or loc.get("workplace") or "").lower()
+    return Job(
+        company=company["name"],
+        title=j.get("title", ""),
+        url=j.get("url") or j.get("application_url")
+            or f"https://apply.workable.com/{token}/j/{shortcode}/",
+        source="workable",
+        location=loc_str,
+        department=j.get("department", ""),
+        remote=(workplace == "remote") or bool(j.get("remote")) or None,
+        posted_at=norm_date(j.get("published_on") or j.get("created_at")),
+        job_id=str(shortcode),
+    )
+
+
 def fetch_workable(session, company) -> List[Job]:
     token = company["token"]
     url = f"https://apply.workable.com/api/v3/accounts/{token}/jobs"
     jobs = []
-    body = {"query": "", "location": [], "department": [], "worktype": [],
-            "remote": [], "limit": 100}
-    r = _post(session, url, body, headers={"Content-Type": "application/json"})
-    data = r.json()
-    for j in data.get("results", []):
-        loc = j.get("location", {}) or {}
-        loc_str = ", ".join(x for x in (loc.get("city"), loc.get("region"),
-                                        loc.get("country")) if x)
-        shortcode = j.get("shortcode", "")
-        jobs.append(Job(
-            company=company["name"],
-            title=j.get("title", ""),
-            url=j.get("url") or f"https://apply.workable.com/{token}/j/{shortcode}/",
-            source="workable",
-            location=loc_str,
-            department=j.get("department", ""),
-            remote=loc.get("workplace") == "remote" or j.get("remote"),
-            posted_at=norm_date(j.get("published_on") or j.get("created_at")),
-            job_id=str(shortcode),
-        ))
-    return jobs
+    # v3 board API: POST with a token cursor (NOT a limit field — that 400s).
+    try:
+        body = {}
+        for _ in range(50):  # hard page cap
+            r = _post(session, url, body, headers={"Content-Type": "application/json"})
+            data = r.json()
+            for j in data.get("results", []):
+                jobs.append(_workable_job(company, token, j))
+            nxt = data.get("nextPage") or data.get("token")
+            if not nxt:
+                break
+            body = {"token": nxt}
+        return jobs
+    except requests.HTTPError:
+        # Fallback: some accounts answer a plain GET instead.
+        r = _get(session, url)
+        for j in r.json().get("results", []):
+            jobs.append(_workable_job(company, token, j))
+        return jobs
 
 
 # --------------------------------------------------------------------------- #
